@@ -45,14 +45,34 @@ export default function ({parentElement, data, setStateValue}) {
   function matrix(m){
     return `<div class="matrix"><strong>${m.name}</strong><div></div><span>정상</span><span>폐렴</span>${m.matrix.map((row,i)=>`<span class="axis">${names[i]}</span>${row.map((v,j)=>`<b class="${i===j?'diag':''}">${v}</b>`).join('')}`).join('')}</div>`;
   }
-  const performance=`<div class="dashboard">
+  // 저장된 검증·후속 탐색 결과만 표시한다. 펼침 상태는 이 화면 안에서만 관리한다.
+  function experimentTable(title, headers, values) {
+    return `<table><caption>${title}</caption>
+      <thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <tbody>${values.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+  }
+  const experiments=`<details class="experiments">
+    <summary>${icon('bars')}커스텀 CNN 추가 성능 개선 실험${icon('down')}</summary>
+    <div class="experiment-tables">
+      ${experimentTable('① Batch Size 변경 실험',['Batch Size','검증 균형 정확도'],
+        [[16,'93.32%'],[32,'91.40%'],[64,'89.39%']])}
+      ${experimentTable('② Dropout 변경 실험',['Dropout','검증 균형 정확도'],
+        [[0.1,'93.14%'],[0.2,'93.32%'],[0.3,'93.71%'],[0.4,'92.61%'],[0.5,'92.09%']])}
+      ${experimentTable('③ 후속 시험 평가 및 최종 모델 유지 근거',['평가 항목','기존 0.2','신규 0.3'],
+        [['정확도','86.86%','86.22%'],['균형 정확도','84.87%','83.25%'],
+         ['폐렴 미검출','28장','19장'],['정상 오분류','54장','67장']])}
+    </div>
+    <p>Dropout 0.3은 폐렴을 9장 덜 놓쳤지만 정상 오분류가 13장 증가했습니다. 검증 성능의 개선이 시험 성능의 개선으로 이어지지 않아 기존 Dropout 0.2 모델을 유지했습니다.</p>
+  </details>`;
+  const performance=`<div class="dashboard"><div class="official-results">
     <article><h2>${icon('bars')}시험 성능</h2>${table(metrics,true)}</article>
     <article><h2>${icon('grid')}혼동행렬<small>행: 실제 · 열: 예측</small></h2><div class="matrices">${models.map(matrix).join('')}</div></article>
     <article><h2>${icon('chip')}모델 규모와 처리 시간<small>개발 PC · CPU 기준</small></h2>${table(sizes,false)}</article>
     <article><h2>${icon('layers')}사용 환경별 선택</h2><div class="uses">
     <section>${icon('laptop')}<div><b>Custom CNN</b><p>저장 공간이 제한되고 빠른 CPU 처리가 필요한 환경</p></div></section>
     <section>${icon('server')}<div><b>MobileNetV3-Small</b><p>분류 정확도와 폐렴 미검출 감소가 중요한 환경</p></div></section></div></article>
-  </div>`;
+  </div>${experiments}</div>`;
   const dropdown=(id,title,items,value)=>`<label>${title}<div class="field"><select id="${id}" aria-label="${title}">${items.map(([v,t])=>`<option value="${v}" ${v===value?'selected':''}>${t}</option>`).join('')}</select>${icon('down')}</div></label>`;
   mount.innerHTML=`<header><div class="brand">${icon('lungs')}LungLens</div>
     <nav aria-label="주 메뉴"><button id="analysis">${icon('image')}이미지 분석</button><button id="stats">${icon('bars')}모델 성능 비교</button></nav></header>
@@ -73,6 +93,11 @@ export default function ({parentElement, data, setStateValue}) {
     find('.results').hidden=perf;
   }
   page(mount.dataset.page==='stats');
+  const dashboard=find('.dashboard'), details=find('.experiments');
+  details.ontoggle=()=>{
+    if(details.open) dashboard.scrollTop=details.offsetTop;
+    else dashboard.scrollTop=0;
+  };
   find('#analysis').onclick=()=>page(false);
   find('#stats').onclick=()=>page(true);
   function refresh(){
