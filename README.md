@@ -49,17 +49,15 @@ LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, �
 | 학습 대상 / 전체 파라미터 | **79,378** / 79,378개 | **1,154** / 928,162개 |
 | 선택한 가중치 | 기준 조건의 **6번째 epoch** (7번째에 조기 종료) | 최대 60 epoch 조건의 **55번째 epoch** |
 
-<table>
-  <thead>
-    <tr><th width="50%" align="center">커스텀 CNN · 네 블록의 데이터 흐름</th><th width="50%" align="center">MobileNetV3-Small · 고정한 층과 학습한 층</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="assets/readme/custom-cnn.png"><img src="assets/readme/custom-cnn.png" width="100%" alt="224×224 입력부터 네 합성곱 블록과 전역 평균 풀링을 거쳐 분류하는 구조"></a></td>
-      <td align="center"><a href="assets/readme/mobilenet-v3-small.png"><img src="assets/readme/mobilenet-v3-small.png" width="100%" alt="고정한 특징 추출기와 전역 평균 풀링 뒤에 연결한 576 → 2 선형층"></a></td>
-    </tr>
-  </tbody>
-</table>
+<p align="center">
+  <strong>커스텀 CNN · 네 블록의 데이터 흐름</strong><br>
+  <a href="assets/readme/custom-cnn.png"><img src="assets/readme/custom-cnn.png" width="800" alt="224×224 입력부터 네 합성곱 블록과 전역 평균 풀링을 거쳐 분류하는 구조"></a>
+</p>
+
+<p align="center">
+  <strong>MobileNetV3-Small · 고정한 층과 학습한 층</strong><br>
+  <a href="assets/readme/mobilenet-v3-small.png"><img src="assets/readme/mobilenet-v3-small.png" width="800" alt="고정한 특징 추출기와 전역 평균 풀링 뒤에 연결한 576 → 2 선형층"></a>
+</p>
 
 ### 학습 조건을 비교하기 전에 난수 처리를 바로잡았습니다
 
@@ -77,17 +75,15 @@ LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, �
 | 커스텀 CNN · 학습률 0.001에서 BN momentum 0.1 → 0.01 | **93.32%** → 93.29% | 차이가 0.03%p로 작아 기준 조건 유지 |
 | MobileNet · 최대 30 → 60 epoch | 95.37% → **96.36%** | 학습을 연장하고 55번째 epoch의 가중치 선택 |
 
-<table>
-  <thead>
-    <tr><th width="50%" align="center">커스텀 CNN · 학습률과 BN momentum</th><th width="50%" align="center">MobileNetV3-Small · 최대 학습 횟수</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="assets/readme/training-custom.png"><img src="assets/readme/training-custom.png" width="100%" alt="난수 처리 수정 후 커스텀 CNN 세 조건의 학습 손실, 검증 손실, 정확도 및 균형 정확도"></a></td>
-      <td align="center"><a href="assets/readme/training-mobilenet.png"><img src="assets/readme/training-mobilenet.png" width="100%" alt="수정 후 최대 30 epoch와 60 epoch 학습·검증 곡선과 선택한 가중치 위치"></a></td>
-    </tr>
-  </tbody>
-</table>
+<p align="center">
+  <strong>커스텀 CNN · 학습률과 BN momentum</strong><br>
+  <a href="assets/readme/training-custom.png"><img src="assets/readme/training-custom.png" width="800" alt="난수 처리 수정 후 커스텀 CNN 세 조건의 학습 손실, 검증 손실, 정확도 및 균형 정확도"></a>
+</p>
+
+<p align="center">
+  <strong>MobileNetV3-Small · 최대 학습 횟수</strong><br>
+  <a href="assets/readme/training-mobilenet.png"><img src="assets/readme/training-mobilenet.png" width="800" alt="수정 후 최대 30 epoch와 60 epoch 학습·검증 곡선과 선택한 가중치 위치"></a>
+</p>
 
 ## 공식 시험 624장 · 폐렴을 덜 놓친 모델은?
 
