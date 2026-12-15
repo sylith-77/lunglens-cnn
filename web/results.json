@@ -1,0 +1,12 @@
+{
+  "n": 624,
+  "source": "LungLens 11·14·16장, 공식 시험 624장 및 개발 PC CPU 측정",
+  "models": [
+    {"key":"custom","name":"Custom CNN","run":"runs/20261214T162125_custom_rngfix_baseline","epoch":6,
+     "accuracy":86.86,"balanced":84.87,"recall":92.82,"matrix":[[180,54],[28,362]],
+     "parameters":79378,"mb":0.327,"forward":2.326,"total":5.696},
+    {"key":"mobilenet","name":"MobileNetV3-Small","run":"runs/20261214T162108_mobilenet_rngfix_epochs60","epoch":55,
+     "accuracy":90.06,"balanced":87.18,"recall":98.72,"matrix":[[177,57],[5,385]],
+     "parameters":928162,"mb":3.842,"forward":13.261,"total":16.408}
+  ]
+}
