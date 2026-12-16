@@ -1,104 +1,24 @@
-# LungLens
-
-**흉부 X선 한 장을 두 모델은 어떻게 다르게 판단할까요?**
-
-<p>
-  <a href="https://lunglens-cnn.streamlit.app/"><img src="https://img.shields.io/badge/%E2%96%B6%20Streamlit%20%EC%95%B1%20%EC%97%B4%EA%B8%B0-0969DA?style=flat" height="30" alt="▶ Streamlit 앱 열기"></a>
-  <img src="https://img.shields.io/badge/Python-344054?style=flat" height="30" alt="Python">
-  <img src="https://img.shields.io/badge/PyTorch-344054?style=flat" height="30" alt="PyTorch">
-  <img src="https://img.shields.io/badge/Grad--CAM-59636E?style=flat" height="30" alt="Grad-CAM">
+<p align="center">
+  <a href="docs/images/readme-banner.png"><img src="docs/images/readme-banner.png" width="100%" alt="LungLens · 흉부 X선에서 두 CNN의 폐렴 분류와 Grad-CAM 비교"></a>
 </p>
+
+<p align="center">같은 흉부 X선에 대해 <b>두 모델이 어떤 판정을 내리고 어디에 주목했는지</b> 비교하는 실험용 앱입니다.<br>한 장의 명암 대비를 바꿔 판정 변화를 보고, 전체 시험 결과와 CPU 비용을 함께 확인합니다.</p>
 
 <p align="center">
-  <a href="assets/readme/lens_original.png"><img src="assets/readme/lens_original.png" width="800" alt="LungLens 이미지 분석 화면. 정상 사진 test_00332를 두 모델이 모두 폐렴으로 분류한 결과와 Grad-CAM"></a>
+  <a href="https://lunglens-cnn.streamlit.app/"><img src="https://img.shields.io/badge/%EC%84%9C%EB%B9%84%EC%8A%A4%20%EC%97%B4%EA%B8%B0-0969DA?style=for-the-badge" height="31" alt="서비스 열기"></a>
+  <a href="web/results.json"><img src="https://img.shields.io/badge/%EC%8B%9C%ED%97%98%20%EA%B2%B0%EA%B3%BC-0A7768?style=for-the-badge" height="31" alt="시험 결과"></a>
+  <a href="src/core.py"><img src="https://img.shields.io/badge/%EC%86%8C%EC%8A%A4%20%EC%BD%94%EB%93%9C-475569?style=for-the-badge" height="31" alt="소스 코드"></a>
+  <a href="runs/"><img src="https://img.shields.io/badge/%EC%8B%A4%ED%97%98%20%EA%B8%B0%EB%A1%9D-475569?style=for-the-badge" height="31" alt="실험 기록"></a>
 </p>
 
-**위 사진의 정답은 정상인데, 두 모델은 모두 폐렴으로 분류했습니다.**
-
-같은 오답을 낸 두 모델이 강조한 곳은 달랐습니다. 사진의 명암 대비를 높이면 두 모델의 판정도 함께 바뀔까요?
-
-LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, 두 모델의 예측을 한 화면에서 비교하는 앱입니다. CPU에서 빠르게 실행할 수 있도록 작은 CNN을 직접 설계하고, 사전학습한 특징을 활용하는 MobileNetV3-Small과 비교했습니다. **어떤 사진을 놓치는지, 입력이 달라져도 판정이 유지되는지, 한 장을 처리하는 데 얼마나 걸리는지**를 모델 선택의 기준으로 삼았습니다.
-
-## 주요 화면
-
-<table>
-  <thead>
-    <tr><th width="50%" align="center">밝기·명암 대비 변경 전후</th><th width="50%" align="center">모델 성능과 CPU 처리 시간</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="assets/readme/lens_duo.png"><img src="assets/readme/lens_duo.png" width="100%" alt="test_00332 원본과 명암 대비를 25% 높인 영상의 예측 및 Grad-CAM 비교"></a></td>
-      <td align="center"><a href="assets/readme/lens_stats.png"><img src="assets/readme/lens_stats.png" width="100%" alt="두 모델의 공식 시험 성능, 혼동행렬, 모델 크기와 CPU 처리 시간"></a></td>
-    </tr>
-  </tbody>
-</table>
-
-**이미지 분석**에서 시험 사진을 고르고 밝기나 명암 대비를 바꾸면 원본과 변형 결과가 위아래로 표시됩니다. 같은 열에서 각 모델의 폐렴 예측 확률과 Grad-CAM이 어떻게 달라지는지 볼 수 있습니다.
-
-**모델 성능 비교**에서는 공식 시험 결과와 혼동행렬을 확인하고, 개발 PC에서 따로 측정한 CPU 처리 시간과 가중치 용량을 비교할 수 있습니다.
-
-## 두 모델은 무엇을 다르게 학습했을까요?
-
-**커스텀 CNN**은 합성곱, 배치 정규화, ReLU를 묶은 블록 네 개로 구성했습니다. 각 블록에서 가로와 세로를 절반으로 줄여 연산량을 낮추고, 마지막 14×14 특징 맵에는 전역 평균 풀링을 적용해 분류기에 필요한 파라미터를 줄였습니다.
-
-**MobileNetV3-Small**은 ImageNet으로 사전학습한 특징 추출기와 배치 정규화 통계를 고정했습니다. 기존 분류기를 교체하고 576차원 특징을 정상과 폐렴 두 점수로 바꾸는 선형층만 학습했습니다. 이렇게 하면 같은 사진에서 추출한 특징을 다음 학습에도 쓸 수 있습니다.
-
-| 비교 항목 | 커스텀 CNN | MobileNetV3-Small |
-|---|---|---|
-| 학습 범위 | 직접 설계한 모델 전체 | 특징 추출기 고정, 새 분류기만 학습 |
-| 학습 대상 / 전체 파라미터 | **79,378** / 79,378개 | **1,154** / 928,162개 |
-| 선택한 가중치 | 기준 조건의 **6번째 epoch** (7번째에 조기 종료) | 최대 60 epoch 조건의 **55번째 epoch** |
+<h2 align="center">핵심 성과</h2>
 
 <p align="center">
-  <strong>커스텀 CNN · 네 블록의 데이터 흐름</strong><br>
-  <a href="assets/readme/custom-cnn.png"><img src="assets/readme/custom-cnn.png" width="800" alt="224×224 입력부터 네 합성곱 블록과 전역 평균 풀링을 거쳐 분류하는 구조"></a>
+  <a href="docs/images/readme-results.png"><img src="docs/images/readme-results.png" width="100%" alt="공식 시험 624장. MobileNet 정확도 90.06%, 폐렴 재현율 98.72%. 미검출 28장 대 5장. 커스텀 CNN의 CPU 순수 추론은 약 5.7배 빠름"></a>
 </p>
 
-<p align="center">
-  <strong>MobileNetV3-Small · 고정한 층과 학습한 층</strong><br>
-  <a href="assets/readme/mobilenet-v3-small.png"><img src="assets/readme/mobilenet-v3-small.png" width="800" alt="고정한 특징 추출기와 전역 평균 풀링 뒤에 연결한 576 → 2 선형층"></a>
-</p>
-
-### 학습 조건을 비교하기 전에 난수 처리를 바로잡았습니다
-
-커스텀 CNN은 학습 손실이 줄어도 검증 손실이 크게 흔들렸습니다. 학습률을 낮춰도 변동이 남아 배치 정규화(BN)의 누적 통계 갱신 비율도 따로 바꿔 봤습니다. 반면 MobileNet은 30번째 epoch까지 검증 손실이 계속 줄어 학습을 더 이어갈 여지가 있었습니다.
-
-조건별 결과를 비교하다가 **가중치 저장 전 확인 작업이 다음 학습에 쓰일 난수 상태를 바꾼다**는 점을 발견했습니다. 검증 기록을 경신할 때마다 확인용 사진을 꺼내려고 검증용 `DataLoader`의 반복자를 새로 만들었고, 이때 학습과 공유하던 난수를 소비했습니다. 같은 시드로 시작해도 확인 횟수가 달라지면 이후의 학습 순서와 Dropout까지 달라질 수 있었습니다.
-
-학습 셔플·검증·특징 추출에 독립된 난수 생성기를 두고, 저장 전 확인에는 고정된 검증 사진을 사용했습니다. 검증과 저장 확인 전후의 난수 상태와 학습 순서를 기록하며 다섯 조건을 다시 학습했습니다. 수정 후 커스텀 CNN 세 조건의 공통 구간에서 학습 순서가 같았고, MobileNet 두 조건은 **첫 30 epoch의 모든 학습·검증 지표가 일치**했습니다.
-
-검증 사진 524장에서 정상과 폐렴의 재현율을 같은 비중으로 반영하는 **균형 정확도**를 먼저 비교했습니다. 동점이면 폐렴 재현율이 높고, 그다음에는 검증 손실이 낮은 가중치를 선택했습니다.
-
-| 한 번에 하나씩 바꾼 조건 | 검증 균형 정확도 | 최종 판단 |
-|---|---:|---|
-| 커스텀 CNN · 학습률 0.001 → 0.0003 | **93.32%** → 93.05% | 학습률 0.001 유지 |
-| 커스텀 CNN · 학습률 0.001에서 BN momentum 0.1 → 0.01 | **93.32%** → 93.29% | 차이가 0.03%p로 작아 기준 조건 유지 |
-| MobileNet · 최대 30 → 60 epoch | 95.37% → **96.36%** | 학습을 연장하고 55번째 epoch의 가중치 선택 |
-
-<p align="center">
-  <strong>커스텀 CNN · 학습률과 BN momentum</strong><br>
-  <a href="assets/readme/training-custom.png"><img src="assets/readme/training-custom.png" width="800" alt="난수 처리 수정 후 커스텀 CNN 세 조건의 학습 손실, 검증 손실, 정확도 및 균형 정확도"></a>
-</p>
-
-<p align="center">
-  <strong>MobileNetV3-Small · 최대 학습 횟수</strong><br>
-  <a href="assets/readme/training-mobilenet.png"><img src="assets/readme/training-mobilenet.png" width="800" alt="수정 후 최대 30 epoch와 60 epoch 학습·검증 곡선과 선택한 가중치 위치"></a>
-</p>
-
-### 커스텀 CNN · 배치 크기와 Dropout을 바꾸면 어떻게 달라질까요?
-
-학습 배치 16, Dropout 0.2를 기준으로 한 번에 한 조건만 바꿨습니다. 검증 배치는 16으로 고정했습니다.
-
-| 변경 항목 | 비교한 값 | 검증 균형 정확도 (같은 순서) |
-|---|---|---|
-| 학습 배치 크기 | **16** → 32 → 64 | **93.32%** → 91.40% → 89.39% |
-| Dropout | 0.1 → 0.2 → **0.3** → 0.4 → 0.5 | 93.14% → 93.32% → **93.71%** → 92.61% → 92.09% |
-
-배치를 키우면 초기 변동 폭은 줄었지만 검증 균형 정확도도 낮아졌습니다. 배치 16에서 Dropout을 0.2에서 0.3으로 높였을 때 검증 균형 정확도가 **0.39%p** 올라 0.3을 후속 평가 대상으로 골랐습니다.
-
-**후속 탐색 평가**에서 0.3은 기존 0.2보다 폐렴을 9장 덜 놓쳤지만(28장 → 19장), 정상 오분류가 13장 늘었습니다(54장 → 67장). 전체 오분류가 4장 늘고 시험 균형 정확도도 84.87%에서 83.25%로 낮아져 **기존 Dropout 0.2를 유지했습니다.** 아래 공식 시험 결과는 기존 두 모델의 기록입니다.
-
-## 공식 시험 624장 · 폐렴을 덜 놓친 모델은?
+<details>
+<summary><b>공식 시험 성능과 CPU 처리 시간의 측정 조건</b></summary>
 
 **MobileNet은 폐렴을 23장 덜 놓쳤고, 정상 사진은 3장 더 많이 폐렴으로 분류했습니다.**
 
@@ -123,7 +43,137 @@ LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, �
 >
 > MobileNet은 처음에 특징 추출 35.378초와 캐시 기록 0.035초를 합쳐 **35.413초**가 별도로 들었습니다. 같은 입력과 고정된 특징 추출기를 사용해 캐시를 재사용할 수 있을 때의 학습·검증·저장 시간이 8.337초입니다. 두 모델 모두 추론할 때는 학습용 캐시가 필요 없습니다.
 
-## 두 모델이 함께 틀린 정상 사진에는 어떤 특징이 있었을까요?
+</details>
+
+<h2 align="center">문제 정의와 주요 기능</h2>
+
+<p align="center">
+  <a href="docs/images/readme-features.png"><img src="docs/images/readme-features.png" width="100%" alt="두 CNN의 분류 확률, 원본 대비 밝기·명암 조건의 변화, Grad-CAM 영역을 나란히 비교"></a>
+</p>
+
+<details>
+<summary><b>직접 설계한 모델과 사전학습 모델을 비교한 이유</b></summary>
+
+LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, 두 모델의 예측을 한 화면에서 비교하는 앱입니다. CPU에서 빠르게 실행할 수 있도록 작은 CNN을 직접 설계하고, 사전학습한 특징을 활용하는 MobileNetV3-Small과 비교했습니다. **어떤 사진을 놓치는지, 입력이 달라져도 판정이 유지되는지, 한 장을 처리하는 데 얼마나 걸리는지**를 모델 선택의 기준으로 삼았습니다.
+
+**커스텀 CNN**은 합성곱, 배치 정규화, ReLU를 묶은 블록 네 개로 구성했습니다. 각 블록에서 가로와 세로를 절반으로 줄여 연산량을 낮추고, 마지막 14×14 특징 맵에는 전역 평균 풀링을 적용해 분류기에 필요한 파라미터를 줄였습니다.
+
+**MobileNetV3-Small**은 ImageNet으로 사전학습한 특징 추출기와 배치 정규화 통계를 고정했습니다. 기존 분류기를 교체하고 576차원 특징을 정상과 폐렴 두 점수로 바꾸는 선형층만 학습했습니다. 이렇게 하면 같은 사진에서 추출한 특징을 다음 학습에도 쓸 수 있습니다.
+
+| 비교 항목 | 커스텀 CNN | MobileNetV3-Small |
+|---|---|---|
+| 학습 범위 | 직접 설계한 모델 전체 | 특징 추출기 고정, 새 분류기만 학습 |
+| 학습 대상 / 전체 파라미터 | **79,378** / 79,378개 | **1,154** / 928,162개 |
+| 선택한 가중치 | 기준 조건의 **6번째 epoch** (7번째에 조기 종료) | 최대 60 epoch 조건의 **55번째 epoch** |
+
+</details>
+
+<h2 align="center">같은 정상 사진을 두 모델이 모두 틀렸습니다</h2>
+
+<p align="center">
+  <a href="assets/readme/lens_original.png"><img src="assets/readme/lens_original.png" width="800" alt="LungLens 이미지 분석 화면. 정상 사진 test_00332를 두 모델이 모두 폐렴으로 분류한 결과와 Grad-CAM"></a>
+</p>
+
+위 사진의 정답은 정상입니다. 커스텀 CNN과 MobileNet은 폐렴 확률을 각각 **55.23%**, <strong>52.14%</strong>로 계산했습니다. 명암 대비를 25% 높이면 두 모델의 판정이 함께 바뀔까요?
+
+<table>
+  <thead>
+    <tr><th width="50%" align="center">밝기·명암 대비 변경 전후</th><th width="50%" align="center">모델 성능과 CPU 처리 시간</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="assets/readme/lens_duo.png"><img src="assets/readme/lens_duo.png" width="100%" alt="test_00332 원본과 명암 대비를 25% 높인 영상의 예측 및 Grad-CAM 비교"></a></td>
+      <td align="center"><a href="assets/readme/lens_stats.png"><img src="assets/readme/lens_stats.png" width="100%" alt="두 모델의 공식 시험 성능, 혼동행렬, 모델 크기와 CPU 처리 시간"></a></td>
+    </tr>
+  </tbody>
+</table>
+
+<details>
+<summary><b>이미지 분석, 혼동행렬과 CPU 시간 읽기</b></summary>
+
+**이미지 분석**에서 시험 사진을 고르고 밝기나 명암 대비를 바꾸면 원본과 변형 결과가 위아래로 표시됩니다. 같은 열에서 각 모델의 폐렴 예측 확률과 Grad-CAM이 어떻게 달라지는지 볼 수 있습니다.
+
+**모델 성능 비교**에서는 공식 시험 결과와 혼동행렬을 확인하고, 개발 PC에서 따로 측정한 CPU 처리 시간과 가중치 용량을 비교할 수 있습니다.
+
+</details>
+
+<h2 align="center">기술 스택과 시스템 구조</h2>
+
+<p align="center">
+  <a href="docs/images/readme-stack.png"><img src="docs/images/readme-stack.png" width="100%" alt="PneumoniaMNIST 224픽셀 흑백 입력을 세 채널로 변환해 PyTorch의 두 모델로 분류하고 Streamlit에서 Grad-CAM 비교"></a>
+</p>
+
+<details>
+<summary><b>영상 전처리와 두 CNN의 구조</b></summary>
+
+224 × 224 흑백 X선을 세 채널로 복제하고 픽셀값을 255로 나눈 뒤 채널별로 정규화했습니다. 두 모델의 공통 입력과 Grad-CAM 계산은 [src/core.py](src/core.py)에서 확인할 수 있습니다.
+
+<p align="center">
+  <strong>커스텀 CNN · 네 블록의 데이터 흐름</strong><br>
+  <a href="assets/readme/custom-cnn.png"><img src="assets/readme/custom-cnn.png" width="800" alt="224×224 입력부터 네 합성곱 블록과 전역 평균 풀링을 거쳐 분류하는 구조"></a>
+</p>
+
+<p align="center">
+  <strong>MobileNetV3-Small · 고정한 층과 학습한 층</strong><br>
+  <a href="assets/readme/mobilenet-v3-small.png"><img src="assets/readme/mobilenet-v3-small.png" width="800" alt="고정한 특징 추출기와 전역 평균 풀링 뒤에 연결한 576 → 2 선형층"></a>
+</p>
+
+두 모델 모두 교차 엔트로피 손실과 Adam을 사용했습니다. 서비스에서는 [저장 가중치](runs/)를 읽어 선택한 영상만 추론하고, 전체 시험 성능은 [저장 결과](web/results.json)를 표시합니다. [Streamlit 앱](app.py)에서 두 요청의 Grad-CAM 계산이 겹치지 않도록 공유 모델 접근에 잠금을 적용했습니다.
+
+</details>
+
+<h2 align="center">실험과 기술 선택</h2>
+
+<p align="center">
+  <a href="docs/images/readme-decisions.png"><img src="docs/images/readme-decisions.png" width="100%" alt="학습 순서를 고정해 조건을 비교하고 MobileNet 학습 연장, 커스텀 CNN Dropout 0.2 유지. 사용 환경별로 성능과 추론 비용 비교"></a>
+</p>
+
+<details>
+<summary><b>난수가 학습 순서를 바꾼 원인과 학습률·학습량 비교</b></summary>
+
+커스텀 CNN은 학습 손실이 줄어도 검증 손실이 크게 흔들렸습니다. 학습률을 낮춰도 변동이 남아 배치 정규화(BN)의 누적 통계 갱신 비율도 따로 바꿔 봤습니다. 반면 MobileNet은 30번째 epoch까지 검증 손실이 계속 줄어 학습을 더 이어갈 여지가 있었습니다.
+
+조건별 결과를 비교하다가 **가중치 저장 전 확인 작업이 다음 학습에 쓰일 난수 상태를 바꾼다**는 점을 발견했습니다. 검증 기록을 경신할 때마다 확인용 사진을 꺼내려고 검증용 `DataLoader`의 반복자를 새로 만들었고, 이때 학습과 공유하던 난수를 소비했습니다. 같은 시드로 시작해도 확인 횟수가 달라지면 이후의 학습 순서와 Dropout까지 달라질 수 있었습니다.
+
+학습 셔플·검증·특징 추출에 독립된 난수 생성기를 두고, 저장 전 확인에는 고정된 검증 사진을 사용했습니다. 검증과 저장 확인 전후의 난수 상태와 학습 순서를 기록하며 다섯 조건을 다시 학습했습니다. 수정 후 커스텀 CNN 세 조건의 공통 구간에서 학습 순서가 같았고, MobileNet 두 조건은 **첫 30 epoch의 모든 학습·검증 지표가 일치**했습니다.
+
+검증 사진 524장에서 정상과 폐렴의 재현율을 같은 비중으로 반영하는 **균형 정확도**를 먼저 비교했습니다. 동점이면 폐렴 재현율이 높고, 그다음에는 검증 손실이 낮은 가중치를 선택했습니다.
+
+| 한 번에 하나씩 바꾼 조건 | 검증 균형 정확도 | 최종 판단 |
+|---|---:|---|
+| 커스텀 CNN · 학습률 0.001 → 0.0003 | **93.32%** → 93.05% | 학습률 0.001 유지 |
+| 커스텀 CNN · 학습률 0.001에서 BN momentum 0.1 → 0.01 | **93.32%** → 93.29% | 차이가 0.03%p로 작아 기준 조건 유지 |
+| MobileNet · 최대 30 → 60 epoch | 95.37% → **96.36%** | 학습을 연장하고 55번째 epoch의 가중치 선택 |
+
+</details>
+
+<details>
+<summary><b>배치 크기와 Dropout을 조정한 후 기존 설정을 유지한 이유</b></summary>
+
+학습 배치 16, Dropout 0.2를 기준으로 한 번에 한 조건만 바꿨습니다. 검증 배치는 16으로 고정했습니다.
+
+| 변경 항목 | 비교한 값 | 검증 균형 정확도 (같은 순서) |
+|---|---|---|
+| 학습 배치 크기 | **16** → 32 → 64 | **93.32%** → 91.40% → 89.39% |
+| Dropout | 0.1 → 0.2 → **0.3** → 0.4 → 0.5 | 93.14% → 93.32% → **93.71%** → 92.61% → 92.09% |
+
+배치를 키우면 초기 변동 폭은 줄었지만 검증 균형 정확도도 낮아졌습니다. 배치 16에서 Dropout을 0.2에서 0.3으로 높였을 때 검증 균형 정확도가 **0.39%p** 올라 0.3을 후속 평가 대상으로 골랐습니다.
+
+**후속 탐색 평가**에서 0.3은 기존 0.2보다 폐렴을 9장 덜 놓쳤지만(28장 → 19장), 정상 오분류가 13장 늘었습니다(54장 → 67장). 전체 오분류가 4장 늘고 시험 균형 정확도도 84.87%에서 83.25%로 낮아져 **기존 Dropout 0.2를 유지했습니다.** 아래 공식 시험 결과는 기존 두 모델의 기록입니다.
+
+</details>
+
+<h2 align="center">학습곡선과 오분류 분석</h2>
+
+<table>
+<tr><th width="50%">커스텀 CNN · 학습률과 BN momentum</th><th width="50%">MobileNet · 최대 학습 횟수</th></tr>
+<tr><td><a href="assets/readme/training-custom.png"><img src="assets/readme/training-custom.png" width="100%" alt="난수 처리 수정 후 커스텀 CNN 세 조건의 학습 손실, 검증 손실, 정확도 및 균형 정확도"></a></td><td><a href="assets/readme/training-mobilenet.png"><img src="assets/readme/training-mobilenet.png" width="100%" alt="수정 후 최대 30 epoch와 60 epoch 학습·검증 곡선과 선택한 가중치 위치"></a></td></tr>
+</table>
+
+검증에서 시험으로 넘어갈 때 두 모델 모두 정상 사진을 폐렴으로 분류하는 비율이 높아졌습니다. 함께 틀린 38장 중 **35장이 정상 사진**이어서 밝기와 명암 대비를 한 번에 하나씩 바꿔 봤습니다.
+
+<details>
+<summary><b>정상 사진 234장의 밝기·명암 대비 실험과 해석 조건</b></summary>
 
 검증에서 공식 시험으로 넘어가자 균형 정확도가 커스텀 CNN은 **93.32% → 84.87%**, MobileNet은 <strong>96.36% → 87.18%</strong>로 떨어졌습니다.
 
@@ -163,7 +213,9 @@ LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, �
 
 > 정답을 확인한 뒤 **정상 사진만 대상으로 진행한 사후 실험**입니다. 이 결과만으로 명암 대비가 검증과 시험의 성능 차이를 일으켰다거나, 대비를 높이면 폐렴을 포함한 전체 분류 성능이 좋아진다고 결론 내릴 수 없습니다. 이미지 변형 과정에서 픽셀값을 0~255 범위로 제한했으므로 밝기와 명암 대비가 완전히 독립적으로 변경되지는 않았습니다.
 
-## Grad-CAM으로 살펴본 판정 변화
+</details>
+
+<h2 align="center">명암 대비를 높인 뒤의 Grad-CAM</h2>
 
 두 모델이 함께 틀린 정상 사진 35장의 명암 대비를 25% 높이자 17장에서 적어도 한 모델이 정상으로 판정을 바꿨습니다. 두 모델이 모두 정답을 맞힌 사진은 2장이었습니다. 아래 두 사례에서 위쪽은 원본, 아래쪽은 대비를 높인 결과입니다.
 
@@ -190,7 +242,14 @@ LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, �
 
 > Grad-CAM은 모델의 폐렴 점수에 기여한 영역을 시각화합니다. 강조된 위치를 실제 병변이나 의학적 오분류 원인으로 단정할 수 없습니다.
 
-## 사용 환경에 따른 모델 선택
+<h2 align="center">최종 판단과 한계</h2>
+
+**폐렴을 놓치는 경우를 줄이려면 MobileNetV3-Small**을 먼저 검토합니다. 커스텀 CNN보다 폐렴을 23장 덜 놓쳤고, 정상 사진은 3장 더 잘못 분류했습니다. **저장 공간과 CPU 시간이 제한되면 커스텀 CNN**이 유리합니다. 가중치가 약 91.5% 작고 개발 PC에서 한 장당 전체 처리 시간은 5.696ms였습니다.
+
+PneumoniaMNIST에서 비교한 실험 결과입니다. 의료기관에서 임상 성능을 검증하지 않았습니다.
+
+<details>
+<summary><b>사용 환경별 선택 기준과 남은 검증 과제</b></summary>
 
 ### MobileNetV3-Small · 폐렴 미검출을 줄이는 것이 우선일 때
 
@@ -218,3 +277,24 @@ LungLens는 PneumoniaMNIST 흉부 X선으로 정상과 폐렴을 분류하고, �
 > 위 활용 환경은 실험 결과를 바탕으로 가정한 적용 시나리오입니다. 실제 의료기관 및 해당 장비에서의 성능은 검증하지 않았으며, 임상 적용을 위해서는 별도의 검증이 필요합니다.
 
 **향후 개선 방향**으로는 두 가지를 남겨 두었습니다. 폐렴 사진에서 명암 대비를 바꿨을 때 미검출이 늘어나는지, 외부 데이터에서도 두 모델의 성능 차이가 유지되는지 검증할 계획입니다.
+
+</details>
+
+<h2 align="center">자료와 실행 방법</h2>
+
+[데이터 출처와 이용 조건](DATA_LICENSE.md) · [모델 구현](src/core.py) · [학습 설정과 가중치](runs/) · [시험 결과](web/results.json) · [서비스 코드](app.py)
+
+<details>
+<summary><b>Python 환경과 Streamlit 실행</b></summary>
+
+공개 저장소에는 앱이 사용하는 시험 사진, 모델별 가중치와 측정 결과가 포함돼 있습니다. [의존성 목록](requirements.txt)에 맞춰 저장소 루트에서 실행합니다.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+화면은 [JavaScript](web/screen.js)와 [CSS](web/screen.css)를 이용해 Streamlit에 연결했습니다. 공개 앱에서는 제공된 시험 사진을 선택합니다. 전체 학습과 평가 코드는 배포용 저장소에 포함하지 않았습니다.
+
+</details>
