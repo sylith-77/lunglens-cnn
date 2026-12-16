@@ -284,6 +284,8 @@ PneumoniaMNIST에서 비교한 실험 결과입니다. 의료기관에서 임상
 
 [데이터 출처와 이용 조건](DATA_LICENSE.md) · [모델 구현](src/core.py) · [학습 설정과 가중치](runs/) · [시험 결과](web/results.json) · [서비스 코드](app.py)
 
+[데이터 준비](src/prepare.py) · [모델 학습](src/experiment.py) · [튜닝](runs/custom_batch_dropout_v1/train_one.py) · [실험 비교](src/compare_runs.py) · [평가·Grad-CAM](src/finalize.py) · [실험 노트북](notebooks/LungLens_모델설계_학습_검증기록.ipynb) · [분석 스크립트](notebook_scripts/) · [학습 의존성](requirements-training.txt)
+
 <details>
 <summary><b>Python 환경과 Streamlit 실행</b></summary>
 
@@ -295,6 +297,6 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-화면은 [JavaScript](web/screen.js)와 [CSS](web/screen.css)를 이용해 Streamlit에 연결했습니다. 공개 앱에서는 제공된 시험 사진을 선택합니다. 전체 학습과 평가 코드는 배포용 저장소에 포함하지 않았습니다.
+화면은 [JavaScript](web/screen.js)와 [CSS](web/screen.css)를 이용해 Streamlit에 연결했습니다. 공개 앱에서는 제공된 시험 사진을 선택합니다. 학습·평가 코드와 실험 노트북은 별도로 보존했습니다. 전체 실험을 다시 실행하려면 원본 데이터와 당시의 중간 결과 파일이 필요합니다.
 
 </details>
